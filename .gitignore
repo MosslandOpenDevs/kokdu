@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+dist-runtime/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Your own illustrations and everything generated from them
+/local-inputs/
+results/
+*.log

@@ -1,0 +1,22 @@
+{
+  "name": "kokdu",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build:runtime": "vite build --config vite.runtime.config.ts && tsc -p tsconfig.runtime.json && node scripts/runtime-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build:runtime && node --test",
+    "sample": "node scripts/make-sample.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.0.9",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vite": "^6.4.6"
+  }
+}

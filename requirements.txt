@@ -1,0 +1,9 @@
+# Keep the same package versions when reproducing the sample.
+numpy==2.2.6 ; python_version == "3.10"
+numpy==2.4.6 ; python_version == "3.11"
+numpy==2.5.5 ; python_version >= "3.12"
+scipy==1.15.3 ; python_version == "3.10"
+scipy==1.17.1 ; python_version == "3.11"
+scipy==1.18.1 ; python_version >= "3.12"
+Pillow==12.3.0 ; python_version == "3.10"
+Pillow==13.0.0 ; python_version >= "3.11"

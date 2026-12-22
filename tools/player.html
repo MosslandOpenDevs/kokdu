@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} · Kokdu 미리보기</title>
+<!-- Kokdu's preview page. The player itself is Skel's browser build, loaded from the file beside this page. -->
+<style>
+  :root { --ink: #1f2733; --soft: #5b6878; --rule: #d5dae2; --mark: #2f6fde; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f4f7; color: var(--ink); font: 15px/1.6 "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; max-width: 1080px; margin: 0 auto; padding: 20px 24px; }
+  .stage { position: relative; height: min(88vh, 900px); min-height: 420px; background: #fff; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .stage.night { background: #1e222c; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #rig { pointer-events: none; }
+  select { width: 100%; margin-top: 6px; padding: 7px 8px; font: inherit; font-size: 14px; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 8px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  h2 { margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  p { margin: 4px 0 14px; font-size: 13.5px; color: var(--soft); }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .keys button { flex: 1; min-width: 64px; padding: 8px 10px; font: inherit; font-size: 14px; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; }
+  .keys button:hover { border-color: var(--mark); }
+  .keys button.on { color: var(--mark); border-color: var(--mark); background: #eaf1fd; }
+  #triggers button { flex-basis: 28%; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--mark); }
+  code { font: 12px Consolas, monospace; color: var(--soft); }
+  a { color: var(--mark); }
+  @media (max-width: 780px) { .layout { grid-template-columns: 1fr; padding: 12px; } .stage { height: 70vh; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="stage" id="stage"><canvas id="actor"></canvas><canvas id="rig"></canvas></div>
+  <div>
+    <h1>{{NAME}}</h1>
+    <p id="description">그림 한 장에서 만든 캐릭터입니다. 가만히 두면 숨을 쉽니다.</p>
+    <h2>동작</h2>
+    <div class="keys" id="triggers"></div>
+    <h2>얼굴</h2>
+    <div class="keys"><button id="talk" hidden>말하기</button><button id="follow" class="on">마우스 따라 보기</button></div>
+    <h2>시선</h2>
+    <input type="range" id="gaze" min="-1" max="1" step="0.01" value="0" aria-label="시선 방향">
+    <h2>보기</h2>
+    <div class="keys"><button id="night">어두운 배경</button><button id="hold">일시 정지</button></div>
+    <h2>리깅</h2>
+    <div class="keys"><button id="showBones">뼈대</button><button id="showMesh">메시</button></div>
+    <select id="weight" aria-label="가중치를 볼 뼈"><option value="">가중치: 보지 않음</option></select>
+    <h2>캡처</h2>
+    <div class="keys"><button id="snap">PNG 저장</button><button id="film">영상 녹화</button></div>
+    <p style="margin-top: 18px">현재 상태 <code id="now">-</code></p>
+    <p><a id="keep" download="{{FILE}}">Skel 파일 저장</a></p>
+  </div>
+</div>
+<script src="{{BUILD}}"></script>
+<script type="application/json" id="document">{{DOCUMENT}}</script>
+<script>
+  const source = JSON.parse(document.getElementById('document').textContent);
+  // Restore the original JSON formatting before the runtime fills in missing defaults.
+  const download = new Blob([SkelRuntime.serializeSkeleton(source)], { type: 'application/json' });
+  const character = SkelRuntime.parseSkeleton(source);
+  const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map((el) => [el.id, el]));
+  const player = new SkelRuntime.Player(ui.actor, character, { defaultMix: 0.2 });
+  const machineName = Object.keys(character.stateMachines ?? {})[0];
+  const machine = machineName ? player.stateMachine(machineName) : null;
+  if (!machine && player.animations.includes('idle')) player.play('idle');
+
+  // The whole picture fits the stage; the document's origin is the middle of the picture.
+  const artwork = character.parts?.source;
+  const sourceWidth = artwork?.width > 0 ? artwork.width : 1000;
+  const sourceHeight = artwork?.height > 0 ? artwork.height : 1000;
+  function fit() {
+    const { clientWidth: w, clientHeight: h } = ui.stage;
+    player.scale = Math.min(w / sourceWidth, h / sourceHeight) / 1.04;
+    player.origin = { x: w / 2, y: h / 2 };
+  }
+  new ResizeObserver(fit).observe(ui.stage);
+  fit();
+
+  // One button for each clip the state machine can be sent to.
+  const labels = { wave: '손인사', head_tilt: '갸우뚱', cheer: '만세', celebrate: '두 번 뛰기', slump: '시무룩', flinch: '움찔', transform: '회전 점프' };
+  for (const clip of Object.keys(labels).filter((c) => player.animations.includes(c))) {
+    const button = document.createElement('button');
+    button.textContent = labels[clip];
+    button.dataset.clip = clip;
+    button.addEventListener('click', () => player.fire(clip));
+    ui.triggers.append(button);
+  }
+  const flip = (button) => button.classList.toggle('on');
+  if (machine && player.animations.includes('blink')) {
+    ui.description.textContent = '그림 한 장에서 만든 캐릭터입니다. 가만히 두면 숨을 쉬고 눈을 깜빡입니다.';
+  }
+  if (machine && player.animations.includes('talk')) {
+    ui.talk.hidden = false;
+    ui.talk.addEventListener('click', () => player.fire(flip(ui.talk) ? 'talk' : 'quiet'));
+  }
+  if (!machine || !player.animations.includes('look_left')) {
+    ui.gaze.disabled = ui.follow.disabled = true;
+    ui.follow.classList.remove('on');
+  }
+  ui.night.addEventListener('click', () => ui.stage.classList.toggle('night', flip(ui.night)));
+  ui.hold.addEventListener('click', () => (flip(ui.hold) ? player.pause() : player.resume()));
+
+  function lookAt(amount) {
+    ui.gaze.value = amount;
+    machine?.set('look', Number(amount));
+  }
+  ui.gaze.addEventListener('input', () => { ui.follow.classList.remove('on'); lookAt(ui.gaze.value); });
+  ui.follow.addEventListener('click', () => { if (!flip(ui.follow)) lookAt(0); });
+  window.addEventListener('pointermove', (event) => {
+    if (!ui.follow.classList.contains('on')) return;
+    const box = ui.stage.getBoundingClientRect();
+    lookAt(Math.max(-1, Math.min(1, (event.clientX - box.left) / box.width * 2 - 1)).toFixed(2));
+  });
+
+  // ---- the rig, drawn over the character ----
+  {{RIGVIEW}}
+  for (const bone of character.bones) ui.weight.append(new Option(`가중치: ${bone.name}`, bone.name));
+  ui.showBones.addEventListener('click', () => flip(ui.showBones));
+  ui.showMesh.addEventListener('click', () => flip(ui.showMesh));
+  const pen = ui.rig.getContext('2d');
+  let film = null;
+  function overlay() {
+    const ratio = window.devicePixelRatio || 1, w = Math.round(ui.stage.clientWidth * ratio), h = Math.round(ui.stage.clientHeight * ratio);
+    if (ui.rig.width !== w || ui.rig.height !== h) { ui.rig.width = w; ui.rig.height = h; }
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, w, h);
+    const show = { bones: ui.showBones.classList.contains('on'), mesh: ui.showMesh.classList.contains('on'), follow: ui.weight.value || null };
+    if (show.bones || show.mesh || show.follow) {
+      pen.setTransform(ratio * player.scale, 0, 0, -ratio * player.scale, player.origin.x * ratio, player.origin.y * ratio);
+      drawRig(pen, SkelRuntime, player.skeleton, { ...show, unit: 1 / player.scale });
+    }
+    if (film) compose(film.canvas);
+    requestAnimationFrame(overlay);
+  }
+  requestAnimationFrame(overlay);
+
+  // ---- capture: what the stage shows, background and rig included ----
+  function compose(canvas) {
+    if (canvas.width !== ui.actor.width || canvas.height !== ui.actor.height) { canvas.width = ui.actor.width; canvas.height = ui.actor.height; }
+    const g = canvas.getContext('2d');
+    g.fillStyle = ui.stage.classList.contains('night') ? '#1e222c' : '#ffffff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(ui.actor, 0, 0);
+    if (ui.rig.width && ui.rig.height) g.drawImage(ui.rig, 0, 0);
+    return canvas;
+  }
+  const captureStem = ui.keep.download.replace(/\.skel\.json$/, '');
+  function save(blob, button, ending) {
+    button.dataset.bytes = blob.size;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${captureStem}_${player.currentAnimation ?? 'pose'}.${ending}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  ui.snap.addEventListener('click', () => compose(document.createElement('canvas')).toBlob((blob) => save(blob, ui.snap, 'png'), 'image/png'));
+  ui.film.addEventListener('click', () => {
+    if (film) { film.recorder.stop(); return; }
+    const canvas = compose(document.createElement('canvas')), pieces = [];
+    const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
+    recorder.ondataavailable = (event) => { if (event.data.size) pieces.push(event.data); };
+    recorder.onstop = () => { film = null; ui.film.classList.remove('on'); ui.film.textContent = '영상 녹화'; save(new Blob(pieces, { type: 'video/webm' }), ui.film, 'webm'); };
+    film = { canvas, recorder };
+    recorder.start();
+    ui.film.classList.add('on'); ui.film.textContent = '녹화 끝내기';
+  });
+
+  ui.keep.href = URL.createObjectURL(download);
+  setInterval(() => { ui.now.textContent = player.currentAnimation ?? '-'; }, 200);
+</script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 # Kokdu · 꼭두
 
+<!-- opendevs-badges:start -->
+![Status: Alpha](https://img.shields.io/badge/Status-Alpha-64748b?style=flat)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/kokdu/blob/main/LICENSE)
+<!-- opendevs-badges:end -->
+
 **분리된 그림에 뼈대를 세우고, 숨 쉬고 눈을 깜빡이며 손인사하는 2D 캐릭터를 만듭니다.**
 
 [English](README.md) · **한국어**　|　[빠른 시작](#빠른-시작) · [내 캐릭터로 실행하기](#내-캐릭터로-실행하기) · [웹 연동](#웹-연동) · [검증 결과](#검증-결과) · [라이선스](#라이선스)
@@ -243,3 +248,7 @@ Chrome을 찾지 못하면 `CHROME` 환경 변수에 브라우저 실행 파일 
 Kokdu 코드와 웹 런타임(`@kokdu/runtime`)에는 [MIT 라이선스](LICENSE)가 적용됩니다.
 
 Hoodie Girl 샘플의 원화와 11개 레이어 분리 명세는 inclusionAI가 MIT 라이선스로 공개한 [Ming-Image](https://github.com/inclusionAI/Ming-Image) 저장소의 예제입니다. 레이어 그림 11장은 그 원화를 Ming-Image 0.2 Design-Layer로 분리한 결과입니다. [원본 고지](samples/hoodie_girl/LICENSE)는 샘플 폴더에 함께 들어 있습니다.
+
+---
+
+작성 방식: **AI 보조 · 발행 전 사람 검토 예정** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

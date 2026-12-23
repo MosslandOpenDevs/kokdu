@@ -1,5 +1,10 @@
 # Kokdu · 꼭두
 
+<!-- opendevs-badges:start -->
+![Status: Alpha](https://img.shields.io/badge/Status-Alpha-64748b?style=flat)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/kokdu/blob/main/LICENSE)
+<!-- opendevs-badges:end -->
+
 **Turn layered illustrations into 2D characters that breathe, blink and wave.**
 
 **English** · [한국어](README.ko.md)　|　[Quick start](#quick-start) · [Your own character](#your-own-character) · [Web integration](#web-integration) · [Test results](#test-results) · [License](#license)
@@ -243,3 +248,7 @@ Name gestures after the visible pose or movement, as in `wave` and `head_tilt`.
 Kokdu and its web runtime (`@kokdu/runtime`) are licensed under the [MIT License](LICENSE).
 
 The Hoodie Girl sample illustration and its 11-layer specification come from the examples in inclusionAI’s MIT-licensed [Ming-Image](https://github.com/inclusionAI/Ming-Image) repository. The 11 layer images were separated from that illustration with Ming-Image 0.2 Design-Layer. The [original notice](samples/hoodie_girl/LICENSE) is included in the sample folder.
+
+---
+
+Authoring: **AI-assisted · human review pending before publication** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

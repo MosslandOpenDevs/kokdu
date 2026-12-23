@@ -1,0 +1,19 @@
+{
+  "name": "Hoodie Girl",
+  "source": "source.png",
+  "origin": "https://github.com/inclusionAI/Ming-Image/blob/859376435bb8215184ee83cdb861ae61a65c3e71/assets/layer_samples/rigging_input.png",
+  "ming": "ming",
+  "layers": [
+    { "file": "01_layer.png", "part": "hair_front" },
+    { "file": "02_layer.png", "part": "eye", "split": "lr" },
+    { "file": "03_layer.png", "part": "brow", "split": "lr" },
+    { "file": "04_layer.png", "part": "mouth" },
+    { "file": "05_layer.png", "part": "head" },
+    { "file": "06_layer.png", "part": "torso" },
+    { "file": "07_layer.png", "part": "arm", "split": "lr" },
+    { "file": "08_layer.png", "part": "skirt" },
+    { "file": "09_layer.png", "part": "leg", "split": "lr" },
+    { "file": "10_layer.png", "part": "hair_back" },
+    { "file": "11_layer.png", "part": "background", "skip": true }
+  ]
+}

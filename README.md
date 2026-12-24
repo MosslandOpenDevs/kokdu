@@ -229,7 +229,7 @@ For each new character, check `validation.ok` and `motion.<clip>.passed` in `rig
 ## Limitations
 
 - Only one front-facing, full-body illustration has been tested. Overlapping limbs, profile views and cropped figures may lead to incorrect joint placement.
-- Layer roles are assigned manually. Blinks compress the eye textures vertically. A thin 1–2 pixel remnant may appear where the chin meets the collar during a head turn.
+- Layer roles are assigned manually. Blinks compress the eye textures vertically. A thin 1–2 pixel remnant may appear where the chin meets the collar during a head tilt.
 
 ## Code guide
 

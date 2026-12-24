@@ -19,6 +19,8 @@ Kokdu는 2D 캐릭터 리깅 도구입니다. [Ming-Image 0.2 Design-Layer](http
 **현재 단계 · 0.1.0 알파 개발 중**<br>
 위 그림은 [Hoodie Girl 샘플](samples/hoodie_girl/)을 Kokdu 런타임으로 재생한 모습입니다.
 
+Hoodie Girl 샘플의 레이어는 AI 모델(Ming-Image 0.2 Design-Layer)로 원화에서 분리한 결과입니다.
+
 ## 빠른 시작
 
 샘플에는 원화와 분리된 PNG가 들어 있습니다. **Ming 설치, 모델 다운로드, 별도 GPU 없이** 이 예제를 실행할 수 있습니다.

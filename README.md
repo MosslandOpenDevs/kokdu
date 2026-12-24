@@ -19,6 +19,8 @@ Kokdu is a 2D character rigging tool. Give it an original illustration and layer
 **Status · 0.1.0 in alpha development**<br>
 The animation above shows the [Hoodie Girl sample](samples/hoodie_girl/) playing in the Kokdu runtime.
 
+The Hoodie Girl sample layers were separated from the source image using the Ming-Image 0.2 Design-Layer AI model.
+
 ## Quick start
 
 The sample includes the original illustration and separated PNGs. **No Ming installation, model download or dedicated GPU is required** to run it.
